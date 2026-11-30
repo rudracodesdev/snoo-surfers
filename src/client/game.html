@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Snoo Surfers — 3D Reddit Endless Runner</title>
+  <link rel="stylesheet" href="./game.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <header id="hud">
+    <div class="hud-left">
+      <button id="btn-pause" class="icon-btn" title="Pause" aria-label="Pause">⏸</button>
+      <button id="btn-mute" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+      <div class="user-pill" id="hud-username">u/snoo_surfer</div>
+      <button id="btn-open-lb-hud" class="lb-pill-btn">🏆 TOP 50</button>
+    </div>
+    <div class="hud-right">
+      <div class="score-box">
+        <span id="hud-mult" class="mult-badge">1x</span>
+        <span id="hud-score">000000</span>
+      </div>
+      <div class="upvote-box">
+        <span class="upvote-icon">⬆</span>
+        <span id="hud-upvotes">0</span>
+      </div>
+    </div>
+  </header>
+
+  <div id="powerup-banner" class="banner hidden">⚡ 2X SUPER UPVOTES + MAGNET: <span id="powerup-timer">10.0s</span></div>
+  <div id="chase-warning" class="banner warn hidden">⚠️ GIANT CLASSIC SNOO IS RIGHT BEHIND YOU!</div>
+
+  <section id="screen-start" class="overlay-card">
+    <div class="logo-badge">REDDIT EDITION • v3.1</div>
+    <h1>SNOO SURFERS</h1>
+    <p class="subtitle">Run up ramps onto train roofs to leap across trains, dodge oncoming expresses, collect Upvotes, and outrun Giant Classic Snoo!</p>
+    <div class="controls-hint">
+      <span>⬅ ➡ Lanes</span>
+      <span>⬆ Jump</span>
+      <span>⬇ Roll</span>
+    </div>
+    <div class="btn-row three-col">
+      <button id="btn-start-lb" class="btn secondary">🏆 Top 50</button>
+      <button id="btn-play" class="btn primary center-cta">▶ TAP TO PLAY</button>
+      <button id="btn-start-custom" class="btn accent">🎨 Customize</button>
+    </div>
+  </section>
+
+  <section id="screen-pause" class="overlay-card hidden">
+    <h2>GAME PAUSED</h2>
+    <div class="btn-row">
+      <button id="btn-resume" class="btn primary">▶ Resume</button>
+      <button id="btn-restart-pause" class="btn secondary">↻ Restart</button>
+    </div>
+  </section>
+
+  <section id="screen-gameover" class="overlay-card hidden">
+    <div id="gameover-reason" class="reason-tag">BUSTED BY CLASSIC SNOO!</div>
+    <h2>RUN COMPLETE</h2>
+    <div class="stats-grid">
+      <div class="stat-cell"><label>SCORE</label><strong id="final-score">0</strong></div>
+      <div class="stat-cell"><label>UPVOTES</label><strong id="final-upvotes">0</strong></div>
+      <div class="stat-cell"><label>BEST SCORE</label><strong id="final-best">0</strong></div>
+    </div>
+    <p id="sync-status" class="sync-note">🏆 Syncing your distinct Top 50 rank...</p>
+    <div class="btn-row three-col">
+      <button id="btn-over-lb" class="btn secondary">🏆 Top 50</button>
+      <button id="btn-play-again" class="btn primary center-cta">↻ PLAY AGAIN</button>
+      <button id="btn-over-custom" class="btn accent">🎨 Customize</button>
+    </div>
+  </section>
+
+  <section id="customizer-drawer" class="customizer-sheet hidden">
+    <div class="sheet-header">
+      <div>
+        <h3>Customize Your Snoo</h3>
+        <span class="drag-hint">Drag character in top window to rotate 360°</span>
+      </div>
+      <div class="sheet-actions">
+        <button id="btn-random-snoo" class="btn small secondary">🎲 Random</button>
+        <button id="btn-done-custom" class="btn small primary">✓ Done</button>
+      </div>
+    </div>
+    <div class="sheet-body">
+      <div class="field-group">
+        <label for="input-username">REDDIT USERNAME (1 RANK PER USER)</label>
+        <div class="username-input-wrap">
+          <span>u/</span>
+          <input id="input-username" type="text" maxlength="20" value="snoo_surfer" placeholder="snoo_surfer" />
+        </div>
+      </div>
+      <div class="field-group">
+        <label>COSTUMES</label>
+        <div id="costume-tabs" class="pill-tabs"></div>
+        <div id="costume-grid" class="costume-grid"></div>
+      </div>
+      <div class="field-group">
+        <label>BODY COLOR (BASE / MIX)</label>
+        <div id="body-colors" class="swatch-row"></div>
+      </div>
+      <div class="field-group">
+        <label>EYE GLOW</label>
+        <div id="eye-colors" class="swatch-row"></div>
+      </div>
+      <div class="field-group">
+        <label>HEADGEAR</label>
+        <div id="headgear-options" class="chip-grid"></div>
+      </div>
+      <div class="field-group">
+        <label>OUTFIT / CAPE</label>
+        <div id="outfit-options" class="chip-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="leaderboard-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>🏆 TOP 50 RUNNERS</h3>
+          <span id="db-mode-badge" class="db-badge">TOP 50 DISTINCT RUNNERS</span>
+        </div>
+        <button id="btn-close-lb" class="icon-btn">✕</button>
+      </div>
+      <div id="user-rank-banner" class="user-rank-bar">YOU: u/snoo_surfer • Unranked — Complete a run!</div>
+      <div class="lb-table-wrap">
+        <table class="lb-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Runner &amp; Costume</th>
+              <th>Best Score</th>
+              <th>Upvotes</th>
+            </tr>
+          </thead>
+          <tbody id="lb-tbody">
+            <tr><td colspan="4" class="empty-cell">Loading Top 50 runners...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="./game.ts"></script>
+</body>
+</html>
